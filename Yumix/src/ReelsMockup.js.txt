@@ -1,0 +1,80 @@
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Heart, MessageCircle, Share2, Bookmark } from "lucide-react";
+
+const CATEGORIES = [
+  { name: "Спорт", theme: "#ff4d4d" },
+  { name: "Музика", theme: "#4d79ff" },
+  { name: "Храна", theme: "#4dff88" },
+  { name: "Пътувания", theme: "#ffb84d" }
+];
+
+const SAMPLE_VIDEOS = CATEGORIES.map((cat, cIndex) =>
+  Array.from({ length: 5 }).map((_, i) => ({
+    id: `${cIndex}-${i}`,
+    title: `${cat.name} Видео ${i + 1}`,
+    creator: `User${i + 1}`,
+    color: cat.theme,
+    categoryIndex: cIndex
+  }))
+).flat();
+
+export default function ReelsMockup() {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const changeCategory = (direction) => {
+    const currentCat = SAMPLE_VIDEOS[activeIndex].categoryIndex;
+    const newCat = (currentCat + direction + CATEGORIES.length) % CATEGORIES.length;
+    const newIndex = SAMPLE_VIDEOS.findIndex((v) => v.categoryIndex === newCat);
+    if (newIndex !== -1) setActiveIndex(newIndex);
+  };
+
+  const handleWheel = (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      if (e.deltaY > 0) {
+        setActiveIndex((prev) => (prev + 1) % SAMPLE_VIDEOS.length);
+      } else {
+        setActiveIndex((prev) => (prev - 1 + SAMPLE_VIDEOS.length) % SAMPLE_VIDEOS.length);
+      }
+    } else {
+      if (e.deltaX > 0) {
+        changeCategory(1);
+      } else {
+        changeCategory(-1);
+      }
+    }
+  };
+
+  return (
+    <div
+      className="relative w-full h-screen bg-black overflow-hidden"
+      onWheel={handleWheel}
+    >
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={SAMPLE_VIDEOS[activeIndex].id}
+          initial={{ y: 50, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -50, opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className="absolute inset-0 flex flex-col"
+          style={{ background: SAMPLE_VIDEOS[activeIndex].color }}
+        >
+          <div className="flex-1 flex items-center justify-center text-white text-2xl font-bold">
+            {SAMPLE_VIDEOS[activeIndex].title}
+          </div>
+          <div className="absolute bottom-4 left-4 text-white">
+            <div className="font-semibold">@{SAMPLE_VIDEOS[activeIndex].creator}</div>
+            <div className="text-sm opacity-80">Описание на видеото...</div>
+          </div>
+          <div className="absolute bottom-20 right-4 flex flex-col items-center gap-4 text-white">
+            <Heart />
+            <MessageCircle />
+            <Share2 />
+            <Bookmark />
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
